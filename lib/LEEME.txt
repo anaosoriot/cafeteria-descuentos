@@ -1,0 +1,13 @@
+Coloque aqui el driver JDBC de SQLite (unica dependencia, no es un framework):
+
+  sqlite-jdbc-3.xx.x.x.jar   (se recomienda la version mas reciente)
+
+Descarga: https://github.com/xerial/sqlite-jdbc/releases
+          (en "Assets", el archivo sqlite-jdbc-<version>.jar)
+
+Importante: las versiones 3.43 a 3.46 del driver necesitan ademas el archivo
+slf4j-api-1.7.36.jar en esta misma carpeta. Las versiones recientes no lo necesitan.
+
+Si el driver no esta, la aplicacion igual abre: muestra el error
+ClassNotFoundException en el area de mensajes y sigue calculando
+descuentos sin guardar el historial.

@@ -1,0 +1,17 @@
+# Clases compiladas
+bin/
+out/
+*.class
+
+# Base de datos local generada al ejecutar
+*.db
+
+# Archivos temporales de compilación
+fuentes.txt
+
+# IDEs
+.idea/
+*.iml
+nbproject/private/
+.vscode/
+.DS_Store
