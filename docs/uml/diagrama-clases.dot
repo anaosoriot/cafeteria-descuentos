@@ -1,0 +1,157 @@
+// Diagrama de clases UML - Gestión de descuentos de la cafetería
+// Generar imagen: dot -Tpng diagrama-clases.dot -o diagrama-clases.png
+digraph UML {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.55, compound=true, newrank=true, pad=0.2, bgcolor="white"];
+  node  [shape=plain, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9, color="#333333"];
+
+  subgraph cluster_vista {
+    label=<<b>cafeteria.vista</b>  (Vista)>; style="rounded,filled"; fillcolor="#FFF6E5"; color="#E0A040";
+    JFrame [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#EEEEEE" color="#888888"><tr><td><font color="#666666">javax.swing.JFrame</font></td></tr></table>>];
+    VentanaDescuentos [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#F7D9A8"><b>VentanaDescuentos</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">- txtMonto : JTextField<br/>- btnCalcular : JButton<br/>- txtResultado : JTextArea<br/>- cmbReglas : JComboBox&lt;OpcionDescuento&gt;<br/>- cmbProductos : JComboBox&lt;Producto&gt;<br/>- lblTotalFinal : JLabel</td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">+ alCalcular(l : ActionListener) : void<br/>+ getMontoIngresado() : String<br/>+ mostrarResultado(r : ResultadoDescuento) : void<br/>+ mostrarMensaje(m : String) : void<br/>+ mostrarError(m : String) : void<br/>+ setEstadoBD(ok : boolean, t : String) : void</td></tr></table>>];
+  }
+
+  subgraph cluster_raiz {
+    label=<<b>cafeteria</b>  (arranque)>; style="rounded,filled"; fillcolor="#F2F2F2"; color="#999999";
+    Main [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#DDDDDD"><b>Main</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1"><u>+ main(args : String[]) : void</u></td></tr></table>>];
+  }
+
+  subgraph cluster_controlador {
+    label=<<b>cafeteria.controlador</b>  (Controlador)>; style="rounded,filled"; fillcolor="#EAF2FF"; color="#5B8BD9";
+    ControladorDescuentos [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#BFD5F7"><b>ControladorDescuentos</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">- vista : VentanaDescuentos<br/>- calculadora : CalculadoraDescuentos<br/>- repositorio : RepositorioDescuentos<br/>- pedido : Pedido<br/>- baseDatosDisponible : boolean</td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">+ iniciar() : void<br/>- conectarBaseDeDatos() : void<br/>- calcularDescuento() : void<br/>- guardarEnBaseDeDatos(r) : void<br/>- agregarProductoAlPedido() : void<br/>- mostrarHistorial() : void</td></tr></table>>];
+  }
+
+  subgraph cluster_util {
+    label=<<b>cafeteria.util</b>>; style="rounded,filled"; fillcolor="#F7F7EE"; color="#AAAA77";
+    ConversorMonto [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#E6E6C8"><b>ConversorMonto</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1"><u>+ convertir(texto : String) : double</u></td></tr></table>>];
+    FormatoMoneda [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#E6E6C8"><b>FormatoMoneda</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1"><u>+ redondear(v : double) : double</u><br/><u>+ formatear(v : double) : String</u></td></tr></table>>];
+  }
+
+  subgraph cluster_descuento {
+    label=<<b>cafeteria.descuento</b>  (Modelo: lógica funcional)>; style="rounded,filled"; fillcolor="#EAF8EC"; color="#4FA35B";
+    ReglaDescuento [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#BFE6C5">«interface»<br/>«@FunctionalInterface»<br/><b>ReglaDescuento</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">+ calcularDescuento(total : double) : double<br/>+ aplicar(total : double) : double  «default»<br/>+ mejorCon(otra : ReglaDescuento) : ReglaDescuento  «default»<br/>+ sinDescuento() : ReglaDescuento  «static»<br/>+ porcentajeSiSupera(umbral, pct) : ReglaDescuento  «static»</td></tr></table>>];
+    CatalogoDescuentos [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#BFE6C5"><b>CatalogoDescuentos</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1"><u>+ UMBRAL_PRINCIPAL : double = 10.0</u><br/><u>+ PORCENTAJE_PRINCIPAL : double = 0.15</u><br/><u>+ DESCUENTO_15_SI_SUPERA_10 : ReglaDescuento</u><br/><u>+ HAPPY_HOUR : ReglaDescuento</u><br/><u>+ CLIENTE_FRECUENTE : ReglaDescuento</u></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1"><u>+ opcionesDisponibles() : List&lt;OpcionDescuento&gt;</u></td></tr></table>>];
+    NotaLambda [shape=note, style=filled, fillcolor="#FFFFE0", fontname="Courier", fontsize=9, label="Expresión lambda principal:\ntotal -> total > 10\n   ? total * 0.15 : 0.0"];
+    OpcionDescuento [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#BFE6C5"><b>OpcionDescuento</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">- nombre : String<br/>- regla : ReglaDescuento</td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">+ getRegla() : ReglaDescuento<br/>+ toString() : String</td></tr></table>>];
+    CalculadoraDescuentos [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#BFE6C5"><b>CalculadoraDescuentos</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">+ calcular(monto : double, opcion : OpcionDescuento)<br/>      : ResultadoDescuento</td></tr></table>>];
+    ResultadoDescuento [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#BFE6C5"><b>ResultadoDescuento</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">- montoOriginal : double<br/>- descuento : double<br/>- montoFinal : double<br/>- nombreRegla : String<br/>- fecha : LocalDateTime</td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">+ getPorcentajeAplicado() : double<br/>+ tieneDescuento() : boolean</td></tr></table>>];
+  }
+
+  subgraph cluster_modelo {
+    label=<<b>cafeteria.modelo</b>  (Modelo: dominio)>; style="rounded,filled"; fillcolor="#F3ECFA"; color="#8E6BBF";
+    Producto [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#D9C8EE">«abstract»<br/><b><i>Producto</i></b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">- codigo : String<br/>- nombre : String<br/>- precioBase : double</td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1"><i>+ calcularPrecio() : double</i><br/><i>+ getCategoria() : String</i><br/>+ getDescripcion() : String<br/>+ toString() : String</td></tr></table>>];
+    Bebida [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#D9C8EE"><b>Bebida</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">- tamano : Tamano<br/>- caliente : boolean</td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">+ calcularPrecio() : double<br/>+ getCategoria() : String<br/>+ getDescripcion() : String</td></tr></table>>];
+    Comida [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#D9C8EE"><b>Comida</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1"><u>+ COSTO_EMPAQUE : double = 0.50</u><br/>- vegetariana : boolean<br/>- paraLlevar : boolean</td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">+ calcularPrecio() : double<br/>+ getCategoria() : String<br/>+ getDescripcion() : String</td></tr></table>>];
+    Tamano [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#D9C8EE">«enumeration»<br/><b>Tamano</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">PEQUENO (1.0)<br/>MEDIANO (1.2)<br/>GRANDE (1.4)</td></tr></table>>];
+    Pedido [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#D9C8EE"><b>Pedido</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">- items : List&lt;ItemPedido&gt;</td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">+ agregar(p : Producto, cant : int) : void<br/>+ calcularTotal() : double<br/>+ limpiar() : void</td></tr></table>>];
+    ItemPedido [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#D9C8EE"><b>ItemPedido</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">- producto : Producto<br/>- cantidad : int</td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">+ getSubtotal() : double</td></tr></table>>];
+  }
+
+  subgraph cluster_persistencia {
+    label=<<b>cafeteria.persistencia</b>  (Persistencia JDBC)>; style="rounded,filled"; fillcolor="#FDECEC"; color="#C55A5A";
+    RepositorioDescuentos [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#F2C4C4">«interface»<br/><b>RepositorioDescuentos</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">+ verificarConexion() : String<br/>+ crearTablaSiNoExiste() : void<br/>+ guardar(r : ResultadoDescuento) : long<br/>+ contarRegistros() : int<br/>+ listarUltimos(limite : int) : List&lt;String&gt;<br/><i>throws ClassNotFoundException, SQLException</i></td></tr></table>>];
+    RepositorioDescuentosJdbc [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#F2C4C4"><b>RepositorioDescuentosJdbc</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">- conexion : ConexionSQLite</td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">(implementa todo con try-with-resources)</td></tr></table>>];
+    ConexionSQLite [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#F2C4C4"><b>ConexionSQLite</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">- url : String</td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1">+ abrir() : Connection<br/><i>throws ClassNotFoundException, SQLException</i></td></tr></table>>];
+    ConfiguracionBD [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+      <tr><td bgcolor="#F2C4C4"><b>ConfiguracionBD</b></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1"><u>+ DRIVER : String = "org.sqlite.JDBC"</u><br/><u>+ URL_POR_DEFECTO : String</u></td></tr>
+      <tr><td align="left" balign="left" sides="T" border="1"><u>+ url() : String</u></td></tr></table>>];
+  }
+
+  // ---------------- Franja superior (vista, arranque, controlador, util, persistencia)
+  { rank=same; JFrame; Main; ConversorMonto; FormatoMoneda; ConfiguracionBD; RepositorioDescuentos; }
+  { rank=same; VentanaDescuentos; ControladorDescuentos; RepositorioDescuentosJdbc; ConexionSQLite; }
+  // ---------------- Franja inferior (lógica funcional y dominio)
+  { rank=same; CatalogoDescuentos; NotaLambda; CalculadoraDescuentos; Pedido; }
+  { rank=same; OpcionDescuento; ResultadoDescuento; Producto; ItemPedido; }
+  { rank=same; ReglaDescuento; Bebida; Comida; Tamano; }
+  // orden horizontal sugerido en la franja superior
+  Main -> ConversorMonto -> FormatoMoneda -> ConfiguracionBD [style=invis];
+
+  // Herencia (generalización): la superclase queda arriba
+  JFrame -> VentanaDescuentos [dir=back, arrowtail=empty, penwidth=1.3];
+  Producto -> Bebida [dir=back, arrowtail=empty, penwidth=1.3];
+  Producto -> Comida [dir=back, arrowtail=empty, penwidth=1.3];
+
+  // Realización de interfaz
+  RepositorioDescuentos -> RepositorioDescuentosJdbc [dir=back, arrowtail=empty, style=dashed, penwidth=1.3];
+
+  // Arranque
+  Main -> ControladorDescuentos [arrowhead=vee, style=dashed, label=" «create»"];
+  Main -> RepositorioDescuentosJdbc [arrowhead=vee, style=dashed, label=" «create»", constraint=false];
+
+  // Controlador
+  ControladorDescuentos -> VentanaDescuentos [arrowhead=vee, headlabel="1", constraint=false];
+  ControladorDescuentos -> RepositorioDescuentos [arrowhead=vee, headlabel="1", constraint=false];
+  ControladorDescuentos -> CalculadoraDescuentos [arrowhead=vee, headlabel="1"];
+  ControladorDescuentos -> Pedido [arrowhead=vee, headlabel="1"];
+  ControladorDescuentos -> ConversorMonto [arrowhead=vee, style=dashed, label=" «use»", constraint=false];
+
+  // Persistencia
+  RepositorioDescuentosJdbc -> ConexionSQLite [arrowhead=vee, headlabel="1", constraint=false];
+  ConfiguracionBD -> ConexionSQLite [dir=back, arrowtail=vee, style=dashed, label=" «use»"];
+  RepositorioDescuentos -> ResultadoDescuento [arrowhead=vee, style=dashed, label=" «use»"];
+
+  // Lógica funcional
+  NotaLambda -> CatalogoDescuentos [arrowhead=none, style=dotted, constraint=false];
+  CatalogoDescuentos -> OpcionDescuento [arrowhead=vee, style=dashed, label=" «create»"];
+  CatalogoDescuentos -> ReglaDescuento [arrowhead=vee, style=dashed, label=" crea lambdas"];
+  OpcionDescuento -> ReglaDescuento [arrowhead=vee, headlabel="1"];
+  CalculadoraDescuentos -> OpcionDescuento [arrowhead=vee, style=dashed, label=" «use»"];
+  CalculadoraDescuentos -> ResultadoDescuento [arrowhead=vee, style=dashed, label=" «create»"];
+
+  // Dominio
+  Pedido -> ItemPedido [arrowtail=diamond, dir=back, headlabel="0..*", taillabel="1"];
+  ItemPedido -> Producto [arrowhead=vee, headlabel="1", constraint=false];
+  Bebida -> Tamano [arrowhead=vee, headlabel="1", constraint=false];
+}

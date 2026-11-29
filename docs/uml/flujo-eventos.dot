@@ -1,0 +1,47 @@
+// Diagrama de actividad: conexión JDBC al iniciar y evento "Calcular Descuento"
+// Generar imagen: dot -Tpng flujo-eventos.dot -o flujo-eventos.png
+digraph Flujo {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.35, ranksep=0.32, pad=0.2, bgcolor="white", newrank=true];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#FFFFFF", penwidth=1.1];
+  edge  [fontname="Helvetica", fontsize=9, color="#333333", arrowhead=vee];
+
+  subgraph cluster_inicio {
+    label=<<b>A. Al iniciar la aplicación (conexión JDBC)</b>>; style="rounded,filled"; fillcolor="#FDF3F3"; color="#C55A5A"; fontsize=12;
+    a0 [shape=circle, label="", width=0.22, fillcolor="#000000"];
+    a1 [label="Main crea la vista, la calculadora,\nel repositorio JDBC y el controlador"];
+    a2 [label="controlador.iniciar():\ncarga menú y reglas, registra los\nActionListener (expresiones lambda)"];
+    a3 [fillcolor="#F2C4C4", label="verificarConexion()\ntry (Connection cn = conexion.abrir();\n     Statement st = cn.createStatement();\n     ResultSet rs = st.executeQuery(...)) { ... }"];
+    a4 [shape=diamond, style=filled, fillcolor="#FFF2CC", label="¿resultado?", fontsize=9];
+    a5 [fillcolor="#D5EFD9", label="Crea la tabla si no existe\nJTextArea: [OK] Conexión exitosa\nBarra: «conectada»"];
+    a6 [fillcolor="#F9D6D6", label="catch (ClassNotFoundException)\nJTextArea: [ERROR] no se encontró\nel driver + cómo solucionarlo"];
+    a7 [fillcolor="#F9D6D6", label="catch (SQLException)\nJTextArea: [ERROR] mensaje,\nSQLState y código de error"];
+    a8 [label="La conexión ya se cerró sola\n(try-with-resources).\nLa ventana queda lista para usar"];
+    a9 [shape=doublecircle, label="", width=0.16, fillcolor="#000000"];
+    a0 -> a1 -> a2 -> a3 -> a4;
+    a4 -> a5 [label=" conexión OK"];
+    a4 -> a6 [label=" falta el driver"];
+    a4 -> a7 [label=" error de BD"];
+    a5 -> a8; a6 -> a8; a7 -> a8; a8 -> a9;
+  }
+
+  subgraph cluster_evento {
+    label=<<b>B. Clic en «Calcular Descuento» (ActionListener)</b>>; style="rounded,filled"; fillcolor="#F1F6FE"; color="#5B8BD9"; fontsize=12;
+    b0 [shape=circle, label="", width=0.22, fillcolor="#000000"];
+    b1 [fillcolor="#BFD5F7", label="1. Obtener el monto del JTextField\nConversorMonto.convertir(txtMonto.getText())"];
+    b2 [shape=diamond, style=filled, fillcolor="#FFF2CC", label="¿monto\nválido?", fontsize=9];
+    b3 [fillcolor="#F9D6D6", label="JTextArea: [ERROR] mensaje claro\n(texto vacío, letras o negativo)"];
+    b4 [fillcolor="#BFE6C5", label="2. Aplicar la lógica lambda\nregla.calcularDescuento(monto)\ntotal -> total > 10 ? total * 0.15 : 0.0"];
+    b5 [fillcolor="#F7D9A8", label="3. Mostrar el monto final en la GUI\nJTextArea (detalle) + «Total a pagar»"];
+    b6 [shape=diamond, style=filled, fillcolor="#FFF2CC", label="¿BD\ndisponible?", fontsize=9];
+    b7 [fillcolor="#F2C4C4", label="4. repositorio.guardar(resultado)\nPreparedStatement en try-with-resources\nJTextArea: [BD] Cálculo guardado con id #n"];
+    b8 [label="JTextArea: «Cálculo no guardado:\nla base de datos no está disponible»"];
+    b9 [shape=doublecircle, label="", width=0.16, fillcolor="#000000"];
+    b0 -> b1 -> b2;
+    b2 -> b3 [label=" no"];
+    b2 -> b4 [label=" sí"];
+    b4 -> b5 -> b6;
+    b6 -> b7 [label=" sí"];
+    b6 -> b8 [label=" no"];
+    b3 -> b9; b7 -> b9; b8 -> b9;
+  }
+}
