@@ -1,0 +1,9 @@
+# Normaliza finales de linea para que el repositorio funcione igual en Windows, Linux y macOS
+* text=auto
+*.bat text eol=crlf
+*.txt text eol=crlf
+*.sh text eol=lf
+*.java text eol=lf
+*.png binary
+*.jar binary
+*.pdf binary
