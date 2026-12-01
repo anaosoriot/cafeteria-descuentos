@@ -1,0 +1,39 @@
+// Arquitectura en capas (MVC) y dirección de las dependencias
+// Generar imagen: dot -Tpng arquitectura-capas.dot -o arquitectura-capas.png
+digraph Arquitectura {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.9, ranksep=0.75, pad=0.25, bgcolor="white", newrank=true];
+  node  [fontname="Helvetica", fontsize=11, shape=tab, style=filled, penwidth=1.2];
+  edge  [fontname="Helvetica", fontsize=9, color="#444444", arrowhead=vee, style=dashed];
+
+  Usuario [shape=box, style="rounded,filled", fillcolor="#FFFFFF", label="Usuario\n(cajero de la cafetería)"];
+  Main [fillcolor="#E6E6E6", label=<<b>cafeteria</b><br/><font point-size="9">Main: crea y conecta los objetos<br/>(raíz de composición)</font>>];
+  vista [fillcolor="#F7D9A8", label=<<b>cafeteria.vista</b>  (Vista)<br/><font point-size="9">VentanaDescuentos (Swing)<br/>JFrame · JPanel · JTextField<br/>JButton · JTextArea</font>>];
+  controlador [fillcolor="#BFD5F7", label=<<b>cafeteria.controlador</b>  (Controlador)<br/><font point-size="9">ControladorDescuentos<br/>ActionListener con lambdas<br/>manejo de excepciones</font>>];
+  persistencia [fillcolor="#F2C4C4", label=<<b>cafeteria.persistencia</b><br/><font point-size="9">RepositorioDescuentos (interfaz)<br/>RepositorioDescuentosJdbc<br/>ConexionSQLite · ConfiguracionBD</font>>];
+  modelo [fillcolor="#D9C8EE", label=<<b>cafeteria.modelo</b>  (Modelo: dominio)<br/><font point-size="9">Producto (abstracta) · Bebida · Comida<br/>Pedido · ItemPedido · Tamano</font>>];
+  descuento [fillcolor="#BFE6C5", label=<<b>cafeteria.descuento</b>  (Modelo: lógica)<br/><font point-size="9">ReglaDescuento (@FunctionalInterface)<br/>CatalogoDescuentos (lambdas)<br/>CalculadoraDescuentos</font>>];
+  BD [shape=cylinder, fillcolor="#FFFFFF", label="Base de datos SQLite\ncafeteria.db\n(tabla descuentos_aplicados)"];
+  util [fillcolor="#E6E6C8", label=<<b>cafeteria.util</b><br/><font point-size="9">ConversorMonto · FormatoMoneda</font>>];
+  Nota [shape=note, style=filled, fillcolor="#FFFFE0", fontsize=9, label="modelo y descuento no importan\nSwing ni JDBC: se prueban y reutilizan\nsin la interfaz ni la base de datos\n(alta cohesión, bajo acoplamiento)."];
+
+  { rank=same; Usuario; Main; }
+  { rank=same; vista -> controlador -> persistencia [style=invis]; }
+  { rank=same; modelo -> descuento -> BD [style=invis]; }
+  { rank=same; Nota -> util [style=invis]; }
+
+  Usuario -> vista [style=solid, label=" escribe el monto y\n pulsa «Calcular Descuento»"];
+  Main -> controlador [label=" «create»"];
+  Main -> persistencia [label=" «create»"];
+  controlador -> vista [constraint=false, label="registra el ActionListener\ny muestra resultados"];
+  controlador -> persistencia [constraint=false, label="guarda y consulta\n(a través de la interfaz)"];
+  controlador -> modelo [label=" arma el pedido"];
+  controlador -> descuento [label=" aplica la regla lambda"];
+  controlador -> util [label=" convierte el monto"];
+  vista -> modelo [color="#999999", fontcolor="#777777", label=" solo para mostrar\n datos"];
+  vista -> descuento [color="#999999"];
+  persistencia -> BD [style=solid, penwidth=1.3, label=" JDBC\n try-with-resources"];
+  persistencia -> descuento [color="#999999", fontcolor="#777777", label=" guarda\n ResultadoDescuento"];
+  descuento -> util [color="#999999"];
+  modelo -> util [color="#999999"];
+  modelo -> Nota [style=dotted, arrowhead=none];
+}

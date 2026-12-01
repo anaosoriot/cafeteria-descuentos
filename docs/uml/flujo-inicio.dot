@@ -1,0 +1,27 @@
+// Diagrama de actividad: conexión JDBC al iniciar la aplicación
+// Generar imagen: dot -Tpng flujo-inicio.dot -o flujo-inicio.png
+digraph FlujoInicio {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.35, ranksep=0.32, pad=0.2, bgcolor="white", newrank=true];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#FFFFFF", penwidth=1.1];
+  edge  [fontname="Helvetica", fontsize=9, color="#333333", arrowhead=vee];
+
+  subgraph cluster_inicio {
+    label=<<b>A. Al iniciar la aplicación (conexión JDBC)</b>>; style="rounded,filled"; fillcolor="#FDF3F3"; color="#C55A5A"; fontsize=12;
+    a0 [shape=circle, label="", width=0.22, fillcolor="#000000"];
+    a1 [label="Main crea la vista, la calculadora,\nel repositorio JDBC y el controlador"];
+    a2 [label="controlador.iniciar():\ncarga menú y reglas, registra los\nActionListener (expresiones lambda)"];
+    a3 [fillcolor="#F2C4C4", label="verificarConexion()\ntry (Connection cn = conexion.abrir();\n     Statement st = cn.createStatement();\n     ResultSet rs = st.executeQuery(...)) { ... }"];
+    a4 [shape=diamond, style=filled, fillcolor="#FFF2CC", label="¿resultado?", fontsize=9];
+    a5 [fillcolor="#D5EFD9", label="Crea la tabla si no existe\nJTextArea: [OK] Conexión exitosa\nBarra: «conectada»"];
+    a6 [fillcolor="#F9D6D6", label="catch (ClassNotFoundException)\nJTextArea: [ERROR] no se encontró\nel driver + cómo solucionarlo"];
+    a7 [fillcolor="#F9D6D6", label="catch (SQLException)\nJTextArea: [ERROR] mensaje,\nSQLState y código de error"];
+    a8 [label="La conexión ya se cerró sola\n(try-with-resources).\nLa ventana queda lista para usar"];
+    a9 [shape=doublecircle, label="", width=0.16, fillcolor="#000000"];
+    a0 -> a1 -> a2 -> a3 -> a4;
+    a4 -> a5 [label=" conexión OK"];
+    a4 -> a6 [label=" falta el driver"];
+    a4 -> a7 [label=" error de BD"];
+    a5 -> a8; a6 -> a8; a7 -> a8; a8 -> a9;
+  }
+
+}
