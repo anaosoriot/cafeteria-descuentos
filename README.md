@@ -74,7 +74,7 @@ javac -encoding UTF-8 -d bin src/cafeteria/*.java src/cafeteria/*/*.java
 java -cp "bin:lib/*" cafeteria.Main
 ```
 
-En Windows usa `compilar.bat` (genera la lista de fuentes automáticamente) y luego
+En Windows usa `compilar.bat` (funciona aunque la ruta de la carpeta tenga espacios) y luego
 `java -cp "bin;lib/*" cafeteria.Main`.
 
 **NetBeans / IntelliJ / Eclipse:** crea un proyecto Java con fuentes existentes apuntando a `src/`,
